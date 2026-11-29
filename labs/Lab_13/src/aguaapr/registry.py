@@ -2,12 +2,14 @@
 
 from pathlib import Path
 from typing import Any
-import sklearn
+
 import joblib
+import sklearn
+from sklearn.pipeline import Pipeline
+
+from src.aguaapr.artifacts import ErrorArtefacto, leer_metadata
 from src.aguaapr.constants import FEATURES
 
-from sklearn.pipeline import Pipeline
-from src.aguaapr.artifacts import leer_metadata, ErrorArtefacto
 
 def cargar_modelo(directorio: Path) -> tuple[Pipeline, dict[str, Any]]:
     """Carga el artefacto de `directorio` y devuelve (modelo, metadata).

@@ -13,7 +13,7 @@ class MedicionAgua(BaseModel):
     Organic_carbon: float = Field(ge=0, le=50)
     Trihalomethanes: float | None = Field(default=None, ge=0, le=200)
     Turbidity: float = Field(ge=0, le=10)
-    
+
     """Una muestra de agua: nueve mediciones químicas, cada una con su rango.
 
     Los rangos son los de la tabla del enunciado, con los límites incluidos.

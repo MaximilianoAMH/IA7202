@@ -5,14 +5,15 @@ material provisto: avisa si Phoenix no está encendido en vez de fallar.
 """
 
 import httpx
+import phoenix.otel
 
 from src.reposicion.config import Settings
 
 
 def registrar_trazas(proyecto: str, endpoint: str):
     """Conecta LangChain con Phoenix: cada llamada queda como una traza."""
-    raise NotImplementedError(
-        "Completen registrar_trazas antes de ejecutar esta celda."
+    return phoenix.otel.register(
+        project_name=proyecto, endpoint=endpoint, auto_instrument=True
     )
 
 

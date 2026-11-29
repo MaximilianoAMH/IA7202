@@ -1,7 +1,6 @@
 """Configuración del servicio: variables de entorno y archivo `.env`."""
 
 from functools import lru_cache
-
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -23,6 +22,7 @@ class Settings(BaseSettings):
     | `APR_MODEL_DIR` | `model_dir` | `models` (como `Path`) |
     | `APR_LOG_LEVEL` | `log_level` | `INFO` |
     """
+
     model_config = SettingsConfigDict(
         env_prefix="APR_",
         env_file=".env",

@@ -1,6 +1,9 @@
 """Verificación de la clave de API."""
+
 import secrets
+
 from fastapi import HTTPException
+
 
 def verificar_api_key(recibida: str | None, esperada: str) -> None:
     """Acepta la clave solo si coincide con `esperada`.

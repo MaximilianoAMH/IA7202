@@ -11,10 +11,18 @@ import chromadb
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
-from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
+from langchain_text_splitters import (
+    MarkdownHeaderTextSplitter,
+    RecursiveCharacterTextSplitter,
+)
 
 from src.reposicion.config import Settings
-from src.reposicion.contratos import COLECCION, TAMANO_MAXIMO, FragmentoPolitica, ResumenIngesta
+from src.reposicion.contratos import (
+    COLECCION,
+    TAMANO_MAXIMO,
+    FragmentoPolitica,
+    ResumenIngesta,
+)
 
 
 class ErrorEmbeddings(RuntimeError):
@@ -74,9 +82,50 @@ def fragmentar_politica(texto: str, archivo: str) -> list[Document]:
     antepone la ruta a su texto para que la regla no pierda su contexto. Una
     sección muy larga se parte por tamaño sin mezclarse con otra.
     """
-    raise NotImplementedError(
-        "Completen fragmentar_politica antes de ejecutar esta celda."
-    )
+
+    encabezados = [
+        ("#", "titulo"),
+        ("##", "seccion"),
+        ("###", "subseccion"),
+        ("####", "subsubseccion"),
+    ]
+
+    splitter = MarkdownHeaderTextSplitter(headers_to_split_on=encabezados)
+    secciones = splitter.split_text(texto)
+
+    documentos: list[Document] = []
+
+    for seccion in secciones:
+        ruta_seccion = " > ".join(
+            seccion.metadata[nombre]
+            for _, nombre in encabezados
+            if nombre in seccion.metadata
+        )
+
+        prefijo = f"{ruta_seccion}\n\n" if ruta_seccion else ""
+        espacio_texto = TAMANO_MAXIMO - len(prefijo)
+
+        if espacio_texto <= 0:
+            raise ValueError("Los encabezados superan TAMANO_MAXIMO.")
+
+        splitter_largo = RecursiveCharacterTextSplitter(
+            chunk_size=espacio_texto,
+            chunk_overlap=0,
+        )
+
+        for parte in splitter_largo.split_text(seccion.page_content):
+            documentos.append(
+                Document(
+                    page_content=prefijo + parte,
+                    metadata={
+                        "archivo": archivo,
+                        "ruta_seccion": ruta_seccion,
+                        "indice": len(documentos),
+                    },
+                )
+            )
+
+    return documentos
 
 
 def ingestar_politicas(carpeta: Path, coleccion: Any) -> ResumenIngesta:

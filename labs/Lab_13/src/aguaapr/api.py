@@ -27,13 +27,8 @@ def crear_router_inferencia(servicios: Servicios) -> APIRouter:
     def informacion():
         return {
             "metricas_validacion": servicios.metadata["metricas_validacion"],
-            "entrada": {
-                campo: RANGOS[campo]
-                for campo in FEATURES
-            },
-            "salida": {
-                "prediccion": "0: No potable, 1: Potable"
-            },
+            "entrada": {campo: RANGOS[campo] for campo in FEATURES},
+            "salida": {"prediccion": "0: No potable, 1: Potable"},
         }
 
     @router.get("/health")
@@ -48,9 +43,7 @@ def crear_router_inferencia(servicios: Servicios) -> APIRouter:
     def predict(medicion: MedicionAgua):
         tabla = a_tabla([medicion])
 
-        clases, probabilidades = predecir(
-            servicios.modelo, tabla
-        )
+        clases, probabilidades = predecir(servicios.modelo, tabla)
 
         return RespuestaPrediccion(
             prediccion=int(clases[0]),
